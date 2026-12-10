@@ -1,63 +1,63 @@
-# 🤡 ربات دلقک‌شمار
+# 🤡 Clown Counter Bot
 
-یک ربات تلگرام فارسی/انگلیسی برای سرگرمی در گروه‌ها؛ رأی دلقک، آمار گروه، رسانه‌های سفارشی و چند ابزار مدیریتی ساده.
+A Persian/English Telegram group bot for fun: clown voting, group statistics, custom media, and a few simple moderation settings.
 
 > [!NOTE]
-> این ربات صرفاً برای سرگرمی ساخته شده است. امتیازها و عنوان‌های آن واقعی یا معیار ارزش‌گذاری افراد نیستند. از ربات برای آزار، تحقیر یا هدف‌گرفتن اعضای گروه استفاده نکنید.
+> This bot is made for entertainment only. Scores and playful labels are not real judgments or measures of anyone's worth. Do not use it to harass, shame, or target group members.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/MHDLabs/clown-counter-bot-CFW)
 
-## ✨ قابلیت‌ها
+## ✨ Features
 
-- رأی مثبت و منفی با دستورهای `/clown` و `/unclown`؛ پیام هدف را در گروه Reply کنید.
-- پشتیبانی از واکنش‌های متنی و ایموجی 🤡 و 😇.
-- راهنمای تعاملی فارسی/انگلیسی با `/help` و انتخاب زبان با `/language`.
-- آمار گروه با `/stats` (صفحه‌بندی ۲۰ نفره، شامل مجموع‌ها و جدول رده‌بندی) و آمار شخصی با `/mystats`.
-- رسانه‌های اختصاصی هر گروه؛ با `/trigger` نوع رسانه و عملیات دلقک/کاهش امتیاز را انتخاب کنید.
-- مدیریت، مشاهده و حذف رسانه‌های ذخیره‌شده با `/triggers`؛ گزینهٔ حذف همه، تنظیمات و پیام‌های پیش‌نمایش فرستاده‌شده توسط ربات را هم پاک می‌کند.
-- تنظیم زمان انتظار رأی و بازنشانی دوره‌ای آمار توسط مدیران گروه.
-- پاسخ‌های فارسی راست‌چین و ترجمه‌های انگلیسی.
-- جلوگیری از پردازش تکراری Updateهای تلگرام با D1 و بررسی آمادگی واقعی دیتابیس در `/ready`.
+- Add or remove clown votes with `/clown` and `/unclown`; reply to a member's message in a group.
+- Text and emoji triggers, including 🤡 and 😇.
+- Interactive Persian/English help with `/help` and language selection with `/language`.
+- Paginated group statistics (20 entries per page) with `/stats`, including totals and the ranked leaderboard, and personal statistics with `/mystats`.
+- Per-group custom GIFs and stickers configured for clown or unclown actions with `/trigger`.
+- List, remove, or clear saved media with `/triggers`; clear-all also removes the preview messages sent by the bot.
+- Configurable vote cooldown and statistics reset for group admins.
+- Persian right-to-left messages and English translations.
+- D1-backed Telegram update deduplication and a database readiness endpoint at `/ready`.
 
-## 🤖 دستورها
+## 🤖 Commands
 
-### عمومی و گروهی
+### General and group commands
 
-- `/start`: شروع کار با ربات
-- `/help`: راهنمای تعاملی
-- `/language`: انتخاب زبان فارسی یا انگلیسی
-- `/clown`: افزایش امتیاز دلقک عضو Reply‌شده
-- `/unclown`: کاهش امتیاز دلقک عضو Reply‌شده
-- `/stats`: نمایش آمار گروه
-- در گروه می‌توانید دستور را با نام ربات هم هدف‌دار بفرستید؛ برای نمونه `/stats@MHDLabs_clownbot`.
-- `/mystats`: آمار خودتان؛ با Reply برای مشاهده آمار عضو دیگر
-- `/clowngifs`: ارسال همهٔ گیف‌های دلقک تنظیم‌شده
-- `/clownstickers`: ارسال همهٔ استیکرهای دلقک تنظیم‌شده
-- `/trigger`: تنظیم رفتار یک GIF، انیمیشن یا استیکر با دکمه‌های تعاملی
-- `/triggers`: فهرست، حذف تکی یا پاک‌سازی تمام رسانه‌های سفارشی
-- اطلاعات حریم خصوصی در بخش «بیشتر» راهنمای `/help` آمده است. کد منبع در همین مخزن قرار دارد.
+- `/start`: Start the bot
+- `/help`: Open the interactive guide
+- `/language`: Choose Persian or English
+- `/clown`: Increase the replied member's clown score
+- `/unclown`: Decrease the replied member's clown score
+- `/stats`: Show group statistics
+- In groups, you can target the bot explicitly, for example `/stats@MHDLabs_clownbot`.
+- `/mystats`: Show your stats; reply to a member to view theirs
+- `/clowngifs`: Send all configured clown GIFs
+- `/clownstickers`: Send all configured clown stickers
+- `/trigger`: Configure a GIF, animation, or sticker with interactive action buttons
+- `/triggers`: List, remove one, or clear all saved custom media
+- Privacy information is available in the More section of `/help`. The source code is in this repository.
 
-### دستورهای مدیران گروه
+### Group-admin commands
 
-- `/setcooldown <minutes>`: تنظیم فاصله رأی‌ها؛ از ۰ تا ۶۰ دقیقه
-- `/trigger`: روی GIF، انیمیشن یا استیکر Reply کنید؛ سپس عملیات دلقک یا کاهش امتیاز را انتخاب کنید.
-- `/triggers`: مشاهده رسانه‌های ذخیره‌شده، حذف تکی یا حذف همه پس از تأیید. برای هر نوع رسانه و هر عملیات حداکثر سه مورد ذخیره می‌شود.
-- `/resetstats`: شروع فرایند بازنشانی آمار گروه
-  برای رأی‌دادن، دستور را در پاسخ به پیام عضو موردنظر ارسال کنید. برای تنظیم رسانه، روی خود GIF یا استیکر Reply کنید و `/trigger` را بفرستید؛ پس از انتخاب عملیات، پنل قبلی بسته و پنل وضعیت جدید باز می‌شود. همهٔ پنل‌های تعاملی دکمهٔ بستن دارند.
+- `/setcooldown <minutes>`: Set the vote cooldown, from 0 to 60 minutes
+- `/trigger`: Reply to a GIF, animation, or sticker, then choose whether it adds or removes a clown point.
+- `/triggers`: List saved media, remove individual entries, or clear all after confirmation. Up to three items per media type and action.
+- `/resetstats`: Start the group statistics reset flow
+  Reply to the target member's message when voting. To configure custom media, reply to the GIF or sticker with `/trigger`; after choosing an action, the first selector closes and a fresh status selector opens. All interactive panels have a close button.
 
-### مدیران ربات
+### Bot administrators
 
-به‌صورت پیش‌فرض، مدیران گروه تلگرام می‌توانند تنظیمات گروه ربات را تغییر دهند. شناسه‌های فهرست‌شده در `BOT_ADMIN_IDS` نیز برای همان تنظیمات (برای نمونه `/setcooldown`، `/trigger`، `/triggers` و `/resetstats`) به‌عنوان مدیر گروه در نظر گرفته می‌شوند، حتی اگر تلگرام آن‌ها را مدیر گروه نداند. مجوز پیش از هر تغییر تنظیمات توسط خود ربات بررسی می‌شود. این شناسه‌ها دسترسی Cloudflare یا D1 نمی‌دهند.
+By default, Telegram group administrators can manage the bot's group settings. IDs listed in `BOT_ADMIN_IDS` are additionally treated as group administrators for those settings (for example `/setcooldown`, `/trigger`, `/triggers`, and `/resetstats`), even when Telegram does not consider them group administrators. Authorization is enforced by the bot before any setting changes. These IDs do not grant Cloudflare or D1 access.
 
-## 🚀 راه‌اندازی با دکمه Cloudflare
+## 🚀 Deploy with the Cloudflare button
 
-این روش برای ساخت یک نسخه مستقل از ربات در حساب‌های خودتان است.
+This creates an independent copy of the bot in your own accounts.
 
-1. روی دکمه **Deploy to Cloudflare** بالای همین صفحه بزنید.
-2. وارد حساب Cloudflare شوید و مراحل ساخت پروژه را ادامه دهید.
-3. مخزن را در حساب GitHub خودتان ایجاد کنید و تنظیمات Worker و D1 را در فرایند Deploy بررسی کنید.
-4. از [@BotFather](https://t.me/BotFather) یک ربات بسازید و توکن آن را دریافت کنید.
-5. در ترمینال، داخل نسخه‌ای که از مخزن خودتان Clone کرده‌اید، توکن را به‌صورت Secret ثبت کنید:
+1. Click **Deploy to Cloudflare** above.
+2. Sign in to Cloudflare and follow the deployment flow.
+3. Create the repository in your own GitHub account and review the Worker and D1 configuration.
+4. Create a Telegram bot with [@BotFather](https://t.me/BotFather) and copy its token.
+5. In a terminal, from your own cloned repository, install dependencies and authenticate Wrangler:
 
    ```sh
    pnpm install
@@ -65,26 +65,26 @@
    pnpm exec wrangler secret put BOT_TOKEN
    ```
 
-در فایل `wrangler.jsonc` مقدار `BOT_USERNAME` را برابر نام کاربری واقعی ربات در BotFather (بدون @) قرار دهید. نام نادرست باعث می‌شود دستورهای هدف‌دار مثل `/stats@YourBot` تشخیص داده نشوند. در Deploy خودکار مخزن اصلی، نام از Telegram به‌طور خودکار دریافت و ثبت می‌شود.
+Set `BOT_USERNAME` in `wrangler.jsonc` to the exact username returned by BotFather, without the @ prefix. A mismatch prevents targeted commands such as `/stats@YourBot` from being recognized. The upstream repository's automated deployment resolves this value from Telegram automatically.
 
-6. پس از مشخص‌شدن نشانی Worker، webhook و منوی دستورهای تلگرام را ثبت کنید:
+6. Once the Worker URL is available, register the Telegram webhook and command menus:
 
    ```sh
    WORKER_URL=https://<worker>.<subdomain>.workers.dev BOT_TOKEN=<your-token> pnpm set:webhook
    ```
 
-اگر فرایند Deploy برای D1 از شما شناسه پایگاه خواست، پایگاه D1 را در حساب Cloudflare خود بسازید و شناسه آن را در `wrangler.jsonc` برای binding با نام `DB` قرار دهید. هر نصب باید Worker، پایگاه داده و توکن مخصوص خودش را داشته باشد.
+If the deployment flow asks for a D1 database ID, create a D1 database in your Cloudflare account and set its ID in `wrangler.jsonc` for the `DB` binding. Each installation must use its own Worker, database, and bot token.
 
-## 🛠 راه‌اندازی دستی با ترمینال
+## 🛠 Manual deployment from a terminal
 
-### پیش‌نیازها
+### Requirements
 
-- حساب Cloudflare با دسترسی Workers و D1
-- حساب GitHub برای نگهداری نسخه شخصی (اختیاری، اما برای Deploy Button و CI مفید است)
-- ربات تلگرام ساخته‌شده با [@BotFather](https://t.me/BotFather)
-- Node.js نسخه ۲۲ یا جدیدتر و Corepack
+- A Cloudflare account with Workers and D1 access
+- A GitHub account for your own copy (optional, but useful for the Deploy button and CI)
+- A Telegram bot created through [@BotFather](https://t.me/BotFather)
+- Node.js 22 or newer with Corepack
 
-### ۱. دریافت پروژه و نصب وابستگی‌ها
+### 1. Clone the repository
 
 ```sh
 git clone https://github.com/MHDLabs/clown-counter-bot-CFW.git
@@ -95,17 +95,17 @@ pnpm install
 pnpm exec wrangler login
 ```
 
-### ۲. ساخت پایگاه D1
+### 2. Create the D1 database
 
 ```sh
 pnpm exec wrangler d1 create clown-counter-db
 ```
 
-شناسه `database_id` که Cloudflare برمی‌گرداند را در بخش `d1_databases` فایل `wrangler.jsonc` جایگزین مقدار نمونه کنید. مقدار binding باید `DB` و نام پایگاه `clown-counter-db` باشد.
+Copy the returned `database_id` into `wrangler.jsonc`, replacing the placeholder under `d1_databases`. Keep the binding name as `DB` and the database name as `clown-counter-db`.
 
-### ۳. تنظیم مدیران اختیاری
+### 3. Optional: configure bot admins
 
-به‌صورت پیش‌فرض، مدیران خود گروه اجازه تغییر تنظیمات ربات را دارند. اگر می‌خواهید شناسه‌های تلگرام مشخصی نیز اجازه مدیریت داشته باشند، مقدار `BOT_ADMIN_IDS` را در `vars` فایل `wrangler.jsonc` با شناسه‌های عددی و جداشده با کاما تنظیم کنید:
+By default, Telegram group administrators can manage the bot's group settings. To allow specific Telegram user IDs as well, set `BOT_ADMIN_IDS` in the `vars` section of `wrangler.jsonc`, using comma-separated numeric IDs:
 
 ```jsonc
 "vars": {
@@ -115,46 +115,46 @@ pnpm exec wrangler d1 create clown-counter-db
 }
 ```
 
-این فهرست شناسه‌ها برای تنظیمات گروه ربات به‌عنوان مدیر گروه در نظر گرفته می‌شوند؛ اما دسترسی Cloudflare یا D1 ایجاد نمی‌کنند. مقدار `BOT_USERNAME` باید نام کاربری واقعی ربات بدون @ باشد. مقدار `BOT_READ_ALL_GROUP_MESSAGES` را خالی بگذارید تا تنظیم فعلی تلگرام حفظ شود، `true` قرار دهید تا Privacy Mode خاموش و پیام‌های عادی گروه دریافت شوند، یا `false` بگذارید تا Privacy Mode فعال باشد. خاموش‌کردن Privacy Mode باعث دریافت پیام‌های عادی گروه توسط ربات می‌شود؛ فقط با اطلاع مدیران و اعضای گروه آن را فعال کنید. فقط شناسه‌هایی را وارد کنید که به آن‌ها اعتماد دارید و شناسه شخصی را در مخزن عمومی قرار ندهید.
+This list of IDs is treated as group administrators for the bot's group settings, but does not grant Cloudflare or D1 access. Set `BOT_USERNAME` to the actual Telegram bot username without @. Leave `BOT_READ_ALL_GROUP_MESSAGES` empty to preserve the current Telegram setting, set it to `true` to disable Privacy Mode and receive ordinary group messages, or set it to `false` to enable Privacy Mode. Disabling Privacy Mode lets the bot receive ordinary group messages; do so only with the group's knowledge. Only include trusted IDs, and do not put personal IDs in the public template.
 
-### ۴. ثبت توکن و Deploy
+### 4. Add the bot token and deploy
 
 ```sh
 pnpm exec wrangler secret put BOT_TOKEN
 pnpm deploy
 ```
 
-پیش از Deploy، مقدار `BOT_USERNAME` در `wrangler.jsonc` را با نام دقیق ربات در BotFather هماهنگ کنید. در CI مخزن اصلی این مقدار از Telegram دریافت می‌شود؛ در نصب دستی باید آن را خودتان تنظیم کنید.
+Before deployment, set `BOT_USERNAME` in `wrangler.jsonc` to the exact username shown by BotFather. The upstream repository's CI resolves it from Telegram automatically; manual installations must set it themselves.
 
-فرمان `pnpm deploy` ابتدا مهاجرت‌های اعمال‌نشده D1 را اجرا می‌کند و سپس Worker را Deploy می‌کند.
+The `pnpm deploy` script applies pending D1 migrations and then deploys the Worker.
 
-### ۵. ثبت webhook تلگرام
+### 5. Register the Telegram webhook
 
-نشانی Worker را از خروجی Deploy بردارید و دستور زیر را با توکن واقعی اجرا کنید:
+Use the Worker URL printed by Wrangler:
 
 ```sh
 WORKER_URL=https://<worker>.<subdomain>.workers.dev BOT_TOKEN=<your-token> pnpm set:webhook
 ```
 
-این اسکریپت webhook را روی مسیر `/telegram` تنظیم می‌کند و منوی دستورهای تلگرام را ثبت می‌کند. مقدار `BOT_READ_ALL_GROUP_MESSAGES` در بخش `vars` فایل `wrangler.jsonc` را تعیین کنید: `true` یعنی خاموش‌کردن Privacy Mode و دریافت پیام‌های عادی، `false` یعنی فعال‌ماندن Privacy Mode و مقدار خالی یعنی حفظ تنظیم فعلی تلگرام. خاموش‌کردن Privacy Mode باعث می‌شود ربات پیام‌های عادی بیشتری از گروه دریافت کند؛ فقط با اطلاع اعضا و مدیران گروه این گزینه را فعال کنید. همین مقدار را هنگام اجرای `pnpm set:webhook` هم در محیط قرار دهید.
+This script registers the webhook at `/telegram` and configures Telegram command menus. Set `BOT_READ_ALL_GROUP_MESSAGES` in `wrangler.jsonc` to `true` to disable Telegram Privacy Mode and receive ordinary group messages, `false` to enable Privacy Mode, or leave it empty to preserve the current Telegram setting. Disabling Privacy Mode lets the bot receive more group messages, so enable it only with the group's knowledge. Pass the same value to `pnpm set:webhook` when registering the webhook.
 
-مسیر `/health` فقط زنده‌بودن Worker را بررسی می‌کند؛ مسیر `/ready` اتصال D1 را هم بررسی می‌کند.
+The `/health` endpoint reports Worker liveness; `/ready` also checks that D1 is reachable.
 
-## 💻 توسعه محلی
+## 💻 Local development
 
-فایل نمونه را کپی کنید:
+Copy the example environment file:
 
 ```sh
 cp .dev.vars.example .dev.vars
 ```
 
-توکن ربات را در فایل محلی `.dev.vars` قرار دهید:
+Add your bot token to `.dev.vars`:
 
 ```env
 BOT_TOKEN=your-telegram-bot-token
 ```
 
-سپس:
+Then run:
 
 ```sh
 pnpm install
@@ -162,7 +162,7 @@ pnpm db:migrate:local
 pnpm dev
 ```
 
-برای بررسی و تست پروژه:
+Run the project checks with:
 
 ```sh
 pnpm check
@@ -172,29 +172,29 @@ pnpm test:d1
 pnpm build
 ```
 
-مهاجرت‌های پایگاه در پوشه `drizzle/` نگهداری می‌شوند. برای اعمال مهاجرت‌های Production از `pnpm db:migrate:prod` استفاده کنید؛ این فرمان مهاجرت‌های جدید را اعمال می‌کند و پایگاه را حذف یا از نو ایجاد نمی‌کند.
+Database migrations live in `drizzle/`. Use `pnpm db:migrate:prod` to apply pending production migrations. It does not delete or recreate the database.
 
-## 🧱 معماری
+## 🧱 Architecture
 
-- یک Cloudflare Worker با webhook و آداپتور `cloudflare-mod` از grammY
-- یک Cloudflare D1 به‌عنوان پایگاه داده اصلی
-- Drizzle ORM با SQLite/D1
-- TypeScript، Fluent، Wrangler و pnpm
-- GitHub Actions برای اعتبارسنجی و استقرار مخزن اصلی
+- One Cloudflare Worker using Telegram webhooks and grammY's `cloudflare-mod` adapter
+- One Cloudflare D1 database as the source of persistent data
+- Drizzle ORM with SQLite/D1
+- TypeScript, Fluent, Wrangler, and pnpm
+- GitHub Actions for validation and deployment of the upstream repository
 
-شناسه‌های گروه و کاربر به‌صورت متن ذخیره می‌شوند تا دقت عددی آن‌ها حفظ شود. در ارتقای گروه معمولی به سوپرگروه، تنظیمات، رأی‌ها، رسانه‌ها و وضعیت cooldown به شناسه جدید منتقل می‌شوند. کنترل مهلت رأی با یک عملیات شرطی SQLite انجام می‌شود. برای معماری فعلی به KV یا Durable Objects نیازی نیست.
+Telegram user and group identifiers are stored as text to preserve their full numeric precision. When Telegram upgrades a basic group to a supergroup, the bot migrates votes, settings, media, and cooldown state to the new chat ID. Vote cooldown enforcement uses a conditional SQLite operation. The current architecture does not require KV or Durable Objects.
 
-## 🔐 امنیت
+## 🔐 Security
 
-- توکن ربات را فقط به‌صورت Worker Secret با نام `BOT_TOKEN` ثبت کنید.
-- فایل‌های `.dev.vars` و `.env` و توکن‌های Cloudflare یا Telegram را Commit نکنید.
-- webhook با Secret مشتق‌شده از توکن اعتبارسنجی می‌شود.
-- هر نصب باید از منابع و Secrets مستقل خودش استفاده کند.
-- مسیر `/health` فقط وضعیت پاسخ‌گویی Worker را بررسی می‌کند.
+- Store the bot token as a Worker Secret named `BOT_TOKEN`.
+- Never commit `.dev.vars`, `.env`, Telegram tokens, or Cloudflare credentials.
+- Webhook requests are verified with a secret derived from the bot token.
+- Every installation should use its own resources and secrets.
+- The `/health` endpoint only reports whether the Worker is responding.
 
-## 📄 مجوز
+## 📄 License
 
-این پروژه تحت مجوز [MIT](LICENSE) منتشر می‌شود. متن کامل مجوز در فایل `LICENSE` قرار دارد.
+This project is released under the [MIT License](LICENSE). See the `LICENSE` file for the full text.
 
 ---
 
