@@ -1,6 +1,9 @@
 name: Configure Telegram Serverless Bot
 
 on:
+  push:
+    branches:
+      - feat/telegram-serverless-rewrite
   workflow_dispatch:
 
 permissions:
@@ -8,12 +11,18 @@ permissions:
 
 jobs:
   configure:
+    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'ops: configure Telegram Serverless once'
     name: Configure bot settings and Turso backup
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
 
       - name: Set up Node.js 24
         uses: actions/setup-node@v6
