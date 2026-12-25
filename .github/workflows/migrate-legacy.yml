@@ -6,6 +6,7 @@ on:
       - feat/telegram-serverless-rewrite
     paths:
       - .github/workflows/migrate-legacy.yml
+      - tgcloud/tasks/importLegacy.js
   workflow_dispatch:
     inputs:
       confirm:
