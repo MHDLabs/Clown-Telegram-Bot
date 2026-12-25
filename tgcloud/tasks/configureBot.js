@@ -1,5 +1,6 @@
 import { api, kv } from 'sdk';
 import { ensureTursoSchema, tursoPipeline } from '../lib/turso.js';
+import { bytesToBase64 } from '../lib/base64.js';
 
 function parseIds(value, label) {
   const raw = String(value ?? '').split(',').map((id) => id.trim()).filter(Boolean);
@@ -71,9 +72,7 @@ export default async function (input = {}) {
     }
 
     const keyBytes = crypto.getRandomValues(new Uint8Array(32));
-    let binary = '';
-    for (const byte of keyBytes) binary += String.fromCharCode(byte);
-    const generatedKey = btoa(binary);
+    const generatedKey = bytesToBase64(keyBytes);
     await kv.compareAndSwap('backup_encryption_key', null, generatedKey);
     if (typeof await kv.get('backup_encryption_key', { consistent: true }) !== 'string') {
       throw new Error('Could not initialize the backup encryption key.');
