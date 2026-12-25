@@ -1,5 +1,6 @@
 import { db, kv } from 'sdk';
 import { ensureTursoSchema, tursoPipeline } from './turso.js';
+import { base64ToBytes, bytesToBase64 } from './base64.js';
 
 const TABLES = [
   'groups',
@@ -23,22 +24,6 @@ function quoteIdentifier(value) {
 
 function quoteLiteral(value) {
   return "'" + String(value).replaceAll("'", "''") + "'";
-}
-
-function bytesToBase64(bytes) {
-  let binary = '';
-  for (let offset = 0; offset < bytes.length; offset += 8192) {
-    const part = bytes.subarray(offset, Math.min(offset + 8192, bytes.length));
-    for (const byte of part) binary += String.fromCharCode(byte);
-  }
-  return btoa(binary);
-}
-
-function base64ToBytes(value) {
-  const binary = atob(value);
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
-  return bytes;
 }
 
 function concatenate(chunks) {

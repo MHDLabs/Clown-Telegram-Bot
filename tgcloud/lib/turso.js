@@ -1,24 +1,5 @@
 import { fetch } from 'sdk';
-
-function asUrl(input) {
-  const value = String(input ?? '').trim();
-  const normalized = value.startsWith('libsql://')
-    ? 'https://' + value.slice('libsql://'.length)
-    : value;
-  const url = new URL(normalized);
-  if (
-    url.protocol !== 'https:' ||
-    !url.hostname.endsWith('.turso.io') ||
-    url.username ||
-    url.password
-  ) {
-    throw new Error('Turso URL must be an HTTPS Turso database URL.');
-  }
-  url.pathname = '/v2/pipeline';
-  url.search = '';
-  url.hash = '';
-  return url.toString();
-}
+import { tursoPipelineUrl } from './tursoUrl.js';
 
 function encodeValue(value) {
   if (value === null || value === undefined) return { type: 'null' };
@@ -51,7 +32,7 @@ export async function tursoPipeline(config, statements) {
   }));
   requests.push({ type: 'close' });
 
-  const response = await fetch(asUrl(config.url), {
+  const response = await fetch(tursoPipelineUrl(config.url), {
     method: 'POST',
     headers: {
       Authorization: 'Bearer ' + config.token,
