@@ -70,12 +70,10 @@ export function base64ToBytes(value) {
   for (let index = 0; index < value.length; index += 4) {
     const first = decodeCharacter(value.charCodeAt(index));
     const second = decodeCharacter(value.charCodeAt(index + 1));
-    const third = value.charCodeAt(index + 2) === '='
-      ? 0
-      : decodeCharacter(value.charCodeAt(index + 2));
-    const fourth = value.charCodeAt(index + 3) === '='
-      ? 0
-      : decodeCharacter(value.charCodeAt(index + 3));
+    const thirdCode = value.charCodeAt(index + 2);
+    const fourthCode = value.charCodeAt(index + 3);
+    const third = thirdCode === 61 ? 0 : decodeCharacter(thirdCode);
+    const fourth = fourthCode === 61 ? 0 : decodeCharacter(fourthCode);
 
     if (first < 0 || second < 0 || third < 0 || fourth < 0) {
       throw new TypeError('Base64 contains an invalid character.');
