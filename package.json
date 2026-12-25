@@ -1,54 +1,22 @@
 {
   "name": "clown-counter-bot",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "scripts": {
-    "dev": "wrangler dev",
-    "build": "wrangler deploy --dry-run",
-    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
-    "typecheck": "tsc --noEmit",
-    "lint": "eslint .",
-    "format:check": "prettier --check .",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck",
-    "test": "vitest run",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate:local": "printf 'y\\n' | wrangler d1 migrations apply DB --local",
-    "db:migrate:prod": "printf 'y\\n' | wrangler d1 migrations apply DB --remote",
-    "db:validate": "wrangler d1 migrations list DB --local",
-    "set:webhook": "node scripts/set-webhook.mjs",
-    "resolve:bot-username": "node scripts/resolve-bot-username.mjs",
-    "test:d1": "node scripts/test-d1-concurrency.mjs"
+  "engines": {
+    "node": ">=24"
   },
-  "dependencies": {
-    "@fluent/bundle": "0.17.1",
-    "@grammyjs/auto-retry": "catalog:bot",
-    "@grammyjs/commands": "catalog:bot",
-    "drizzle-orm": "catalog:db",
-    "grammy": "catalog:bot"
+  "scripts": {
+    "build": "node scripts/validate-serverless.mjs",
+    "test": "node --test tests/*.test.js",
+    "check": "npm run build && npm test",
+    "run:configure": "node scripts/run-task.mjs configureBot",
+    "run:backup": "node scripts/run-task.mjs backupDatabase",
+    "run:restore": "node scripts/run-task.mjs restoreDatabase",
+    "d1:export": "node scripts/export-d1.mjs",
+    "d1:import": "node scripts/import-legacy.mjs"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "5.20261113.1",
-    "@fullstacksjs/eslint-config": "catalog:lint",
-    "@types/node": "catalog:tooling",
-    "drizzle-kit": "catalog:db",
-    "eslint": "catalog:lint",
-    "prettier": "catalog:lint",
-    "typescript": "catalog:tooling",
-    "vitest": "5.1.0",
-    "wrangler": "4.161.0"
-  },
-  "packageManager": "pnpm@11.24.0",
-  "cloudflare": {
-    "bindings": {
-      "BOT_TOKEN": {
-        "description": "Your Telegram bot token from @BotFather. Stored as a Worker secret."
-      },
-      "BOT_ADMIN_IDS": {
-        "description": "Optional comma-separated Telegram numeric user IDs treated as group administrators for group settings. Leave empty to require Telegram group-admin status for group settings."
-      },
-      "BOT_READ_ALL_GROUP_MESSAGES": {
-        "description": "Optional true/false setting applied through Telegram setMySettings. true disables Privacy Mode so the bot can receive ordinary group messages; false enables Privacy Mode; empty preserves the current Telegram setting."
-      }
-    }
+    "@tgcloud/cli": "0.3.0"
   }
 }

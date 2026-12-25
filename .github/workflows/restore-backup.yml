@@ -1,0 +1,61 @@
+name: Restore Telegram Serverless database backup
+
+on:
+  workflow_dispatch:
+    inputs:
+      backup_id:
+        description: Exact backup ID returned by the backup task
+        required: true
+        type: string
+      confirm:
+        description: Type RESTORE_BACKUP to replace the live Telegram database
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  restore:
+    name: Verify and restore encrypted backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Require explicit destructive-operation confirmation
+        if: inputs.confirm != 'RESTORE_BACKUP'
+        run: |
+          echo "Confirmation did not match. The database was not changed."
+          exit 1
+
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Validate code and tests
+        run: npm run check
+
+      - name: Back up the current live database before restore
+        env:
+          TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: npm run run:backup
+
+      - name: Restore selected encrypted backup
+        env:
+          TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
+          BACKUP_ID: ${{ inputs.backup_id }}
+          RESTORE_CONFIRM: ${{ inputs.confirm }}
+        run: npm run run:restore
+
+      - name: Back up restored database and verify the snapshot
+        env:
+          TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: npm run run:backup
