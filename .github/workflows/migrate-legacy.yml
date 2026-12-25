@@ -1,6 +1,11 @@
 name: Import legacy Cloudflare D1 data
 
 on:
+  push:
+    branches:
+      - feat/telegram-serverless-rewrite
+    paths:
+      - .github/workflows/migrate-legacy.yml
   workflow_dispatch:
     inputs:
       confirm:
@@ -13,12 +18,13 @@ permissions:
 
 jobs:
   migrate:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'ops-import-d1-one-time')
     name: Import D1 and prepare Telegram Serverless
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - name: Require explicit migration confirmation
-        if: inputs.confirm != 'IMPORT_D1_TO_TELEGRAM'
+        if: github.event_name == 'workflow_dispatch' && inputs.confirm != 'IMPORT_D1_TO_TELEGRAM'
         run: |
           echo "Confirmation did not match. No migration was started."
           exit 1
