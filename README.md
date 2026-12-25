@@ -1,200 +1,180 @@
 # 🤡 Clown Counter Bot
 
-A Persian/English Telegram group bot for fun: clown voting, group statistics, custom media, and a few simple moderation settings.
+A Persian/English Telegram group bot for playful clown voting, group statistics, custom GIF/sticker triggers, and lightweight group moderation.
 
 > [!NOTE]
-> This bot is made for entertainment only. Scores and playful labels are not real judgments or measures of anyone's worth. Do not use it to harass, shame, or target group members.
+> Scores and labels are for entertainment only. Do not use the bot to harass, shame, or target group members.
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/MHDLabs/clown-counter-bot-CFW)
+## Features
 
-## ✨ Features
+- Reply-based `/clown` and `/unclown` votes, plus text and emoji triggers (`🤡`, `clown`, `دلقک`, `😇`, `unclown`, `angel`, `ستون`, and `آدم عاقل`).
+- Per-group, per-voter cooldowns. Repeated positive cooldown attempts can temporarily restrict a member in a supergroup when the bot has the required moderation permission.
+- `/stats` and `/state`: paginated group leaderboard, including negative net scores and period totals.
+- `/mystats`: a member's current-period positive, negative, and net score.
+- `/clowngifs` and `/clownstickers`: send configured media.
+- `/trigger` and `/triggers`: configure, preview, remove, or clear custom GIFs and stickers. Up to three items per media type and action.
+- `/setcooldown` (0–60 minutes) and `/resetstats` (starts a new statistics period without deleting historical votes).
+- Interactive bilingual `/help` and `/language` panels.
+- Basic-group to supergroup migration that carries votes, settings, cooldowns, and media across.
+- A global `/admin` panel for groups, known users, and scores.
+- Telegram Serverless JavaScript handlers, SQLite-backed storage, update deduplication, and Rich Messages.
 
-- Add or remove clown votes with `/clown` and `/unclown`; reply to a member's message in a group.
-- Text and emoji triggers, including 🤡 and 😇.
-- Interactive Persian/English help with `/help` and language selection with `/language`.
-- Paginated group statistics (20 entries per page) with `/stats`, including totals and the ranked leaderboard, and personal statistics with `/mystats`.
-- Per-group custom GIFs and stickers configured for clown or unclown actions with `/trigger`.
-- List, remove, or clear saved media with `/triggers`; clear-all also removes the preview messages sent by the bot.
-- Configurable vote cooldown and statistics reset for group admins.
-- Persian right-to-left messages and English translations.
-- D1-backed Telegram update deduplication and a database readiness endpoint at `/ready`.
+## Commands
 
-## 🤖 Commands
+| Command | Where | Purpose |
+| --- | --- | --- |
+| `/start` | Private chat | Start the bot |
+| `/help` | Private or group | Open the interactive help |
+| `/language` | Private chat | Choose Persian or English |
+| `/clown` | Group, as a reply | Add a point to the replied member |
+| `/unclown` | Group, as a reply | Remove a point from the replied member |
+| `/stats`, `/state` | Group | Show statistics and leaderboard |
+| `/mystats` | Group | Show your own or the replied member's statistics |
+| `/clowngifs` | Group | Send configured clown GIFs |
+| `/clownstickers` | Group | Send configured clown stickers |
+| `/trigger` | Group admin, as a reply | Configure a GIF, animation, or sticker |
+| `/triggers` | Group admin | List, remove, or clear configured media |
+| `/setcooldown <minutes>` | Group admin | Set cooldown from 0 to 60 minutes |
+| `/resetstats` | Group admin | Start a new statistics period |
+| `/admin` | Private, global admin only | Open global bot administration |
 
-### General and group commands
+Voting requires a reply to a member message. Self-votes, bot targets, and messages without a sender are rejected.
 
-- `/start`: Start the bot
-- `/help`: Open the interactive guide
-- `/language`: Choose Persian or English
-- `/clown`: Increase the replied member's clown score
-- `/unclown`: Decrease the replied member's clown score
-- `/stats`: Show group statistics
-- In groups, you can target the bot explicitly, for example `/stats@MHDLabs_clownbot`.
-- `/mystats`: Show your stats; reply to a member to view theirs
-- `/clowngifs`: Send all configured clown GIFs
-- `/clownstickers`: Send all configured clown stickers
-- `/trigger`: Configure a GIF, animation, or sticker with interactive action buttons
-- `/triggers`: List, remove one, or clear all saved custom media
-- Privacy information is available in the More section of `/help`. The source code is in this repository.
+## Global admin panel
 
-### Group-admin commands
+A global administrator opens `/admin` in a private chat. The panel shows:
 
-- `/setcooldown <minutes>`: Set the vote cooldown, from 0 to 60 minutes
-- `/trigger`: Reply to a GIF, animation, or sticker, then choose whether it adds or removes a clown point.
-- `/triggers`: List saved media, remove individual entries, or clear all after confirmation. Up to three items per media type and action.
-- `/resetstats`: Start the group statistics reset flow
-  Reply to the target member's message when voting. To configure custom media, reply to the GIF or sticker with `/trigger`; after choosing an action, the first selector closes and a fresh status selector opens. All interactive panels have a close button.
+- Total groups recorded and groups currently marked active.
+- Known group-user records and total votes.
+- Each group's status, last recorded activity, known users, and vote count.
+- A paginated per-group user list with positive, negative, and net scores.
 
-### Bot administrators
+**Telegram does not provide bots with a complete roster of silent group members.** The panel lists users observed through messages, votes, or membership updates delivered to the bot. It does not claim to show every person in a group.
 
-By default, Telegram group administrators can manage the bot's group settings. IDs listed in `BOT_ADMIN_IDS` are additionally treated as group administrators for those settings (for example `/setcooldown`, `/trigger`, `/triggers`, and `/resetstats`), even when Telegram does not consider them group administrators. Authorization is enforced by the bot before any setting changes. These IDs do not grant Cloudflare or D1 access.
+Set `GLOBAL_ADMIN_IDS` to comma-separated numeric Telegram user IDs. `BOT_ADMIN_IDS` is a separate optional list that grants group-setting permissions, not global administration.
 
-## 🚀 Deploy with the Cloudflare button
+## Architecture
 
-This creates an independent copy of the bot in your own accounts.
+- **Runtime:** Telegram Serverless (plain JavaScript modules under `tgcloud/`).
+- **Runtime database:** Telegram Serverless built-in SQLite database.
+- **External backups:** Turso/libSQL. Backup snapshots are encrypted with AES-GCM before leaving Telegram Serverless, stored in chunks, read back, authenticated, and verified with SHA-256.
+- **CI:** GitHub Actions with Node.js 24.
+- **Runtime dependencies:** Telegram SDK and JavaScript built-ins only. The CLI is a development dependency, not a runtime dependency.
 
-1. Click **Deploy to Cloudflare** above.
-2. Sign in to Cloudflare and follow the deployment flow.
-3. Create the repository in your own GitHub account and review the Worker and D1 configuration.
-4. Create a Telegram bot with [@BotFather](https://t.me/BotFather) and copy its token.
-5. In a terminal, from your own cloned repository, install dependencies and authenticate Wrangler:
+Telegram IDs are stored as text wherever they are not native update sequence numbers, preserving their full precision. The database uses no foreign keys.
 
-   ```sh
-   pnpm install
-   pnpm exec wrangler login
-   pnpm exec wrangler secret put BOT_TOKEN
-   ```
+### Backup behavior
 
-Set `BOT_USERNAME` in `wrangler.jsonc` to the exact username returned by BotFather, without the @ prefix. A mismatch prevents targeted commands such as `/stats@YourBot` from being recognized. The upstream repository's automated deployment resolves this value from Telegram automatically.
+Before a production schema migration and again before publishing the updated handlers, CI:
 
-6. Once the Worker URL is available, register the Telegram webhook and command menus:
+1. Exports all known application tables from Telegram's database.
+2. Encrypts the snapshot with AES-GCM. The encryption key stays in Telegram Serverless KV.
+3. Uploads the encrypted snapshot to Turso in chunks.
+4. Reads the uploaded chunks back, authenticates/decrypts them, and checks the plaintext SHA-256.
+5. Marks the backup complete only after verification.
 
-   ```sh
-   WORKER_URL=https://<worker>.<subdomain>.workers.dev BOT_TOKEN=<your-token> pnpm set:webhook
-   ```
+A failed export, upload, authentication, or hash check stops the deployment. The newest 20 completed snapshots are retained. The current implementation has a 12 MiB plaintext snapshot limit; larger snapshots intentionally block deployment rather than silently produce a partial backup. A streaming exporter is required before raising that limit.
 
-If the deployment flow asks for a D1 database ID, create a D1 database in your Cloudflare account and set its ID in `wrangler.jsonc` for the `DB` binding. Each installation must use its own Worker, database, and bot token.
+The restore workflow is manual, requires the backup ID and the exact confirmation `RESTORE_BACKUP`, backs up the current database first, and verifies a new backup after restore. Restore is destructive and is not one atomic SQLite transaction; a runtime failure during a multi-batch restore could leave a partial restore. The pre-restore backup is the recovery point. Use it only deliberately.
 
-## 🛠 Manual deployment from a terminal
+### Turso free plan
 
-### Requirements
+At the time this documentation was updated, Turso's published Free plan listed 100 databases, 5 GB storage, 500 million row reads/month, 10 million row writes/month, and 3 GB monthly sync. Limits and pricing can change; check the [official Turso pricing page](https://turso.tech/pricing) before relying on the free tier.
 
-- A Cloudflare account with Workers and D1 access
-- A GitHub account for your own copy (optional, but useful for the Deploy button and CI)
-- A Telegram bot created through [@BotFather](https://t.me/BotFather)
-- Node.js 22 or newer with Corepack
+## Initial setup
 
-### 1. Clone the repository
+### 1. Enable Telegram Serverless
 
-```sh
-git clone https://github.com/MHDLabs/clown-counter-bot-CFW.git
-cd clown-counter-bot-CFW
+1. Open the bot in [@BotFather](https://t.me/BotFather).
+2. Enable **Serverless** for the bot.
+3. Copy the **Serverless CLI access token**. This is the `TGCLOUD_TOKEN`, not the Telegram Bot API token.
+4. Keep the existing Cloudflare Worker and D1 database until the migration and webhook cutover have been completed and verified.
 
-corepack enable
-pnpm install
-pnpm exec wrangler login
-```
+### 2. Create the external backup database
 
-### 2. Create the D1 database
+Create a Turso database and an authentication token in the Turso dashboard. Keep its database URL and token private.
 
-```sh
-pnpm exec wrangler d1 create clown-counter-db
-```
+### 3. Add GitHub Actions secrets
 
-Copy the returned `database_id` into `wrangler.jsonc`, replacing the placeholder under `d1_databases`. Keep the binding name as `DB` and the database name as `clown-counter-db`.
+In the repository, open **Settings → Secrets and variables → Actions → Secrets** and add:
 
-### 3. Optional: configure bot admins
+| Secret | Required | Purpose |
+| --- | --- | --- |
+| `TGCLOUD_TOKEN` | Yes | Telegram Serverless CLI access token |
+| `TURSO_DATABASE_URL` | Yes | External Turso database URL |
+| `TURSO_AUTH_TOKEN` | Yes | Turso database auth token |
+| `GLOBAL_ADMIN_IDS` | Yes | Comma-separated global admin Telegram IDs |
+| `BOT_ADMIN_IDS` | No | Optional group-setting administrator IDs |
 
-By default, Telegram group administrators can manage the bot's group settings. To allow specific Telegram user IDs as well, set `BOT_ADMIN_IDS` in the `vars` section of `wrangler.jsonc`, using comma-separated numeric IDs:
+Do not put tokens in repository files or commit them.
 
-```jsonc
-"vars": {
-  "BOT_ADMIN_IDS": "123456789,987654321",
-  "BOT_USERNAME": "YourBotUsername",
-  "BOT_READ_ALL_GROUP_MESSAGES": ""
-}
-```
+### 4. Configure the bot
 
-This list of IDs is treated as group administrators for the bot's group settings, but does not grant Cloudflare or D1 access. Set `BOT_USERNAME` to the actual Telegram bot username without @. Leave `BOT_READ_ALL_GROUP_MESSAGES` empty to preserve the current Telegram setting, set it to `true` to disable Privacy Mode and receive ordinary group messages, or set it to `false` to enable Privacy Mode. Disabling Privacy Mode lets the bot receive ordinary group messages; do so only with the group's knowledge. Only include trusted IDs, and do not put personal IDs in the public template.
+Run **Actions → Configure Telegram Serverless Bot → Run workflow**.
 
-### 4. Add the bot token and deploy
+This runs the configuration Task against the chosen Telegram bot. It validates the IDs, creates the Turso backup tables, creates the private AES-GCM backup key in Telegram KV if one does not exist, stores the configuration in KV, and registers the command menus. It does not change the Telegram webhook.
 
-```sh
-pnpm exec wrangler secret put BOT_TOKEN
-pnpm deploy
-```
+### 5. Migrate the existing Cloudflare D1 data
 
-Before deployment, set `BOT_USERNAME` in `wrangler.jsonc` to the exact username shown by BotFather. The upstream repository's CI resolves it from Telegram automatically; manual installations must set it themselves.
+For a one-time migration, add these additional GitHub Actions secrets:
 
-The `pnpm deploy` script applies pending D1 migrations and then deploys the Worker.
+| Secret | Purpose |
+| --- | --- |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account containing the current D1 database |
+| `CLOUDFLARE_DATABASE_ID` | Existing Clown Counter D1 database ID |
+| `CLOUDFLARE_API_TOKEN` | Cloudflare API token with permission to query this D1 database |
 
-### 5. Register the Telegram webhook
+Then run **Actions → Import legacy Cloudflare D1 data → Run workflow** and type the exact confirmation requested by the workflow.
 
-Use the Worker URL printed by Wrangler:
+The workflow backs up the Telegram database, applies only safe additive schema changes, deploys the Serverless modules without switching the webhook, exports D1, imports it in batches, exports and imports a second snapshot to catch writes made during the first pass, and verifies the imported table counts. It leaves the Cloudflare Worker and Telegram webhook unchanged.
 
-```sh
-WORKER_URL=https://<worker>.<subdomain>.workers.dev BOT_TOKEN=<your-token> pnpm set:webhook
-```
+Run the separate **Switch Telegram webhook to Serverless** workflow only after reviewing the initial import result and choosing the cutover window. That workflow takes one final D1 snapshot, re-applies the source rows idempotently, removes target rows no longer present in D1 (including old chat IDs after group upgrades), checks table counts, creates a verified encrypted backup, and only then synchronizes the Telegram webhook. Do not leave both the old Worker webhook and Serverless webhook active.
 
-This script registers the webhook at `/telegram` and configures Telegram command menus. Set `BOT_READ_ALL_GROUP_MESSAGES` in `wrangler.jsonc` to `true` to disable Telegram Privacy Mode and receive ordinary group messages, `false` to enable Privacy Mode, or leave it empty to preserve the current Telegram setting. Disabling Privacy Mode lets the bot receive more group messages, so enable it only with the group's knowledge. Pass the same value to `pnpm set:webhook` when registering the webhook.
+**Migration limitation:** the old Cloudflare Worker can continue processing updates while D1 is exported. Run this one-time migration during a quiet period and perform the webhook cutover immediately after the migration succeeds. Keep the old Cloudflare Worker and D1 database available until the new bot is confirmed to work; they are not automatically deleted.
 
-The `/health` endpoint reports Worker liveness; `/ready` also checks that D1 is reachable.
+### 6. Enable automatic production deployment
 
-## 💻 Local development
+In **Settings → Secrets and variables → Actions → Variables**, add:
 
-Copy the example environment file:
+`TELEGRAM_SERVERLESS_ENABLED=true`
 
-```sh
-cp .dev.vars.example .dev.vars
-```
+After the migration and webhook cutover are complete, pushes to `main` run validation, a pre-migration backup, schema-only push, safe migration checks, a second backup, full module deployment, and webhook synchronization. A failed backup or failed validation prevents deployment.
 
-Add your bot token to `.dev.vars`:
+Pushes to feature branches run validation and tests only. They do not deploy the production bot. The workflow does not use `--force`.
 
-```env
-BOT_TOKEN=your-telegram-bot-token
-```
+## GitHub Actions workflows
 
-Then run:
+| Workflow | Trigger | Effect |
+| --- | --- | --- |
+| CI and Telegram Serverless Deploy | Push / pull request | Node 24 validation and tests; production deploy is main-only and requires the repository variable |
+| Configure Telegram Serverless Bot | Manual | Stores bot configuration, initializes Turso, and creates the backup key |
+| Import legacy Cloudflare D1 data | Manual + typed confirmation | Imports existing D1 data; leaves webhook unchanged |
+| Switch Telegram webhook to Serverless | Manual + typed confirmation | Backs up the Serverless DB, then synchronizes the webhook |
+| Restore Telegram Serverless database backup | Manual + backup ID + typed confirmation | Backs up current data, restores the selected encrypted backup, then verifies a new backup |
 
-```sh
-pnpm install
-pnpm db:migrate:local
-pnpm dev
-```
+## Privacy Mode and group membership
 
-Run the project checks with:
+Telegram controls whether ordinary group messages reach the bot. To react to plain text, emoji, or arbitrary media messages, configure **Group Privacy** in BotFather as appropriate and make the bot a group administrator when needed. This cannot be switched by the Bot API or by the CI workflow.
 
-```sh
-pnpm check
-pnpm test
-pnpm db:validate
-pnpm test:d1
-pnpm build
-```
+The `chat_member` update handler records membership changes only when Telegram delivers those updates; the bot must have the appropriate administrator status. No chat message text is archived. The bot stores user/group identifiers, display names, votes, timestamps, group settings, media file IDs, language preferences, cooldown attempts, and update-deduplication records.
 
-Database migrations live in `drizzle/`. Use `pnpm db:migrate:prod` to apply pending production migrations. It does not delete or recreate the database.
+## Development and checks
 
-## 🧱 Architecture
+The runtime code is plain JavaScript. Automated checks run in GitHub Actions with Node.js 24:
 
-- One Cloudflare Worker using Telegram webhooks and grammY's `cloudflare-mod` adapter
-- One Cloudflare D1 database as the source of persistent data
-- Drizzle ORM with SQLite/D1
-- TypeScript, Fluent, Wrangler, and pnpm
-- GitHub Actions for validation and deployment of the upstream repository
+- `npm run build`: checks JavaScript syntax, runtime import boundaries, and the flat handler/task layout.
+- `npm test`: runs focused Node.js tests.
+- `npm run check`: runs both.
 
-Telegram user and group identifiers are stored as text to preserve their full numeric precision. When Telegram upgrades a basic group to a supergroup, the bot migrates votes, settings, media, and cooldown state to the new chat ID. Vote cooldown enforcement uses a conditional SQLite operation. The current architecture does not require KV or Durable Objects.
+The user's local machine is not used by the project workflows. Do not run deployment or restore commands from an untrusted machine.
 
-## 🔐 Security
+## Legacy Cloudflare files
 
-- Store the bot token as a Worker Secret named `BOT_TOKEN`.
-- Never commit `.dev.vars`, `.env`, Telegram tokens, or Cloudflare credentials.
-- Webhook requests are verified with a secret derived from the bot token.
-- Every installation should use its own resources and secrets.
-- The `/health` endpoint only reports whether the Worker is responding.
+The former Cloudflare Worker, D1 migrations, and Wrangler configuration are retained in this branch as migration reference and rollback material. They are not part of the Telegram Serverless runtime. They should only be removed after the new deployment and migration have been reviewed and the owner explicitly approves cleanup.
 
-## 📄 License
+## License
 
-This project is released under the [MIT License](LICENSE). See the `LICENSE` file for the full text.
+MIT. See [LICENSE](LICENSE).
 
 ---
 
