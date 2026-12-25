@@ -1,3 +1,4 @@
+# One-time import trigger: exact commit message gate is required below.
 name: Import legacy Cloudflare D1 data
 
 on:
