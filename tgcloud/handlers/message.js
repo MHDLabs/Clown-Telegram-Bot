@@ -30,6 +30,8 @@ async function reply(message, locale, key) {
 async function handleMessage(message, updateId) {
   if (!message?.chat) return;
   await migrateGroup(message);
+  // Migration service messages belong to the old/new chat transition, not normal activity.
+  if (message.migrate_to_chat_id !== undefined || message.migrate_from_chat_id !== undefined) return;
   await rememberMessage(message);
 
   const locale = await localeFor(message);

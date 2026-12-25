@@ -105,7 +105,26 @@ export async function migrateGroup(message) {
 
   const source = await db.select().from(groups).where(eq(groups.id, sourceId)).get();
   const destination = await db.select().from(groups).where(eq(groups.id, destinationId)).get();
-  if (!source) return;
+  if (!source) {
+    if (message.migrate_from_chat_id !== undefined || message.migrate_to_chat_id !== undefined) {
+      await db.insert(groups).values({
+        id: destinationId,
+        name: message.chat.title ?? destination?.name ?? null,
+        type: 'supergroup',
+        status: 'active',
+        lastActiveAt: Date.now(),
+      }).onConflictDoUpdate({
+        target: groups.id,
+        set: {
+          name: message.chat.title ?? destination?.name ?? null,
+          type: 'supergroup',
+          status: 'active',
+          lastActiveAt: Date.now(),
+        },
+      }).run();
+    }
+    return;
+  }
 
   const merged = {
     id: destinationId,
