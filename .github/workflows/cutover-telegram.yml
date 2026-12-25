@@ -23,8 +23,10 @@ jobs:
           echo "Confirmation did not match. No webhook change was requested."
           exit 1
 
-      - name: Checkout
+      - name: Checkout Serverless migration branch
         uses: actions/checkout@v5
+        with:
+          ref: feat/telegram-serverless-rewrite
 
       - name: Set up Node.js 24
         uses: actions/setup-node@v6
