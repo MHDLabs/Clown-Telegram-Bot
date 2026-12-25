@@ -1,3 +1,4 @@
+# Run setup only after the runtime test commit has passed.
 # One-time setup is gated to an explicitly named operations commit or manual dispatch.
 name: Configure Telegram Serverless Bot
 
