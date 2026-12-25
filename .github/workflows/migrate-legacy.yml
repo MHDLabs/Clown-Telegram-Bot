@@ -7,6 +7,9 @@ on:
     paths:
       - .github/workflows/migrate-legacy.yml
       - tgcloud/tasks/importLegacy.js
+      - scripts/import-legacy.mjs
+      - scripts/import-retry.js
+      - tests/import-retry.test.js
   workflow_dispatch:
     inputs:
       confirm:
