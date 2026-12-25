@@ -87,12 +87,79 @@ jobs:
           TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
         run: npx --no-install tgcloud push
 
-      - name: Synchronize Telegram webhook
-        env:
-          TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
-        run: npx --no-install tgcloud webhook sync
+  webhook:
+    name: Synchronize and verify Telegram webhook
+    needs: deploy
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.TELEGRAM_SERVERLESS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
 
-      - name: Verify webhook state
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Synchronize and verify webhook with bounded rate-limit retries
+        shell: bash
         env:
           TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
-        run: npx --no-install tgcloud webhook
+        run: |
+          set -euo pipefail
+
+          run_with_rate_limit_retry() {
+            local label="$1"
+            shift
+            local max_attempts=5
+            local attempt=1
+
+            while (( attempt <= max_attempts )); do
+              local output
+              local status
+
+              if output=$("$@" 2>&1); then
+                printf '%s\\n' "$output"
+                return 0
+              else
+                status=$?
+              fi
+
+              printf '%s\\n' "$output"
+
+              if [[ "$output" != *"Too Many Requests"* && "$output" != *"429"* ]]; then
+                echo "::error::$label failed with a non-rate-limit error."
+                return "$status"
+              fi
+
+              if (( attempt == max_attempts )); then
+                echo "::error::$label failed after $max_attempts attempts."
+                return "$status"
+              fi
+
+              local delay
+              if [[ "$output" =~ retry[[:space:]]after[[:space:]]([0-9]+) ]]; then
+                delay=$((BASH_REMATCH[1] + 1))
+              else
+                delay=$((2 ** attempt))
+              fi
+
+              if (( delay > 300 )); then
+                echo "::error::$label requested a ${delay}s retry delay, exceeding the 300s per-retry limit."
+                return "$status"
+              fi
+
+              echo "$label hit a rate limit (attempt $attempt/$max_attempts); retrying in ${delay}s."
+              sleep "$delay"
+              attempt=$((attempt + 1))
+            done
+          }
+
+          run_with_rate_limit_retry "Webhook sync" npx --no-install tgcloud webhook sync
+          run_with_rate_limit_retry "Webhook verification" npx --no-install tgcloud webhook
