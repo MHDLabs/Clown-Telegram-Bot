@@ -18,6 +18,38 @@ permissions:
   contents: read
 
 jobs:
+  inspect-sync:
+    if: github.event_name == 'push' && github.event.head_commit.message == 'ops-inspect-tgcloud-sync'
+    name: Inspect deployed Telegram Serverless modules
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Fetch deployed state without changing project files
+        env:
+          TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
+        run: npx --no-install tgcloud fetch
+
+      - name: Show local versus deployed status
+        env:
+          TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
+        run: npx --no-install tgcloud status
+
+      - name: Show module differences
+        env:
+          TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
+        run: npx --no-install tgcloud diff
+
   migrate:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.head_commit.message == 'ops-import-d1-one-time')
     name: Import D1 and prepare Telegram Serverless
