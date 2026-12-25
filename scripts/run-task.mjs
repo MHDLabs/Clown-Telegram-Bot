@@ -6,13 +6,11 @@ const secrets = [
   process.env.TURSO_AUTH_TOKEN,
   process.env.TURSO_DATABASE_URL,
   process.env.GLOBAL_ADMIN_IDS,
-  process.env.BOT_ADMIN_IDS,
 ].filter(Boolean);
 
 const inputs = {
   configureBot: {
     globalAdminIds: process.env.GLOBAL_ADMIN_IDS ?? '',
-    botAdminIds: process.env.BOT_ADMIN_IDS ?? '',
     tursoUrl: process.env.TURSO_DATABASE_URL ?? '',
     tursoToken: process.env.TURSO_AUTH_TOKEN ?? '',
   },

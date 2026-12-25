@@ -51,7 +51,6 @@ const faPrivateCommands = [
 
 export default async function (input = {}) {
   const globalAdminIds = parseIds(input.globalAdminIds, 'GLOBAL_ADMIN_IDS');
-  const botAdminIds = parseIds(input.botAdminIds, 'BOT_ADMIN_IDS');
   if (!globalAdminIds.length) throw new Error('At least one GLOBAL_ADMIN_IDS entry is required.');
 
   const tursoUrl = String(input.tursoUrl ?? '').trim();
@@ -101,7 +100,6 @@ export default async function (input = {}) {
   });
 
   await kv.set('global_admin_ids', globalAdminIds);
-  await kv.set('bot_admin_ids', botAdminIds);
   await kv.set('bot_id', String(me.id));
   await kv.set('bot_username', me.username ?? '');
   await kv.set('turso_database_url', tursoUrl);

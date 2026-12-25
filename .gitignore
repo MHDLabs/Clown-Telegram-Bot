@@ -3,5 +3,4 @@ node_modules/
 .env
 .env.*
 .dev.vars
-legacy-export.json
 coverage/

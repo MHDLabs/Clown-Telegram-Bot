@@ -1,11 +1,7 @@
-# Run setup only after the runtime test commit has passed.
-# One-time setup is gated to an explicitly named operations commit or manual dispatch.
+# Configure the Serverless bot manually when its settings need to be initialized or updated.
 name: Configure Telegram Serverless Bot
 
 on:
-  push:
-    branches:
-      - feat/telegram-serverless-rewrite
   workflow_dispatch:
 
 permissions:
@@ -13,7 +9,6 @@ permissions:
 
 jobs:
   configure:
-    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'ops-configure-telegram-serverless-once'
     name: Configure bot settings and Turso backup
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -33,7 +28,6 @@ jobs:
         env:
           TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
           GLOBAL_ADMIN_IDS: ${{ secrets.GLOBAL_ADMIN_IDS }}
-          BOT_ADMIN_IDS: ${{ secrets.BOT_ADMIN_IDS }}
           TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
         run: npm run run:configure

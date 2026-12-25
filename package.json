@@ -12,9 +12,7 @@
     "check": "npm run build && npm test",
     "run:configure": "node scripts/run-task.mjs configureBot",
     "run:backup": "node scripts/run-task.mjs backupDatabase",
-    "run:restore": "node scripts/run-task.mjs restoreDatabase",
-    "d1:export": "node scripts/export-d1.mjs",
-    "d1:import": "node scripts/import-legacy.mjs"
+    "run:restore": "node scripts/run-task.mjs restoreDatabase"
   },
   "devDependencies": {
     "@tgcloud/cli": "0.3.0"

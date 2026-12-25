@@ -125,13 +125,13 @@ jobs:
               local status
 
               if output=$("$@" 2>&1); then
-                printf '%s\\n' "$output"
+                printf '%s\n' "$output"
                 return 0
               else
                 status=$?
               fi
 
-              printf '%s\\n' "$output"
+              printf '%s\n' "$output"
 
               if [[ "$output" != *"Too Many Requests"* && "$output" != *"429"* ]]; then
                 echo "::error::$label failed with a non-rate-limit error."

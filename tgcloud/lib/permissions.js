@@ -16,7 +16,8 @@ export async function isGroupAdmin(message) {
   const user = message?.from;
   if (!chat || !user || !['group', 'supergroup'].includes(chat.type)) return false;
 
-  if ((await idList('bot_admin_ids')).includes(String(user.id))) return true;
+  // Global admins are also authorized to manage groups.
+  if (await isGlobalAdmin(user.id)) return true;
 
   try {
     const member = await api.getChatMember({
