@@ -76,37 +76,21 @@ jobs:
       - name: Validate source and tests
         run: npm run check
 
-      - name: Back up Telegram database before schema migration
+      - name: Back up Telegram database before importing data
         env:
           TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
           GITHUB_SHA: ${{ github.sha }}
         run: npm run run:backup
 
-      - name: Push the schema module only
+      - name: Fetch the latest deployed revision before a targeted push
         env:
           TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
-        run: npx --no-install tgcloud push tgcloud/schema.js
+        run: npx --no-install tgcloud fetch
 
-      - name: Reject risky or undocumented schema changes
+      - name: Deploy only the corrected legacy importer module
         env:
           TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
-        run: node scripts/check-safe-migrations.mjs
-
-      - name: Apply safe additive schema changes
-        env:
-          TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
-        run: npx --no-install tgcloud migrate --safe
-
-      - name: Back up migrated database before code deployment
-        env:
-          TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
-          GITHUB_SHA: ${{ github.sha }}
-        run: npm run run:backup
-
-      - name: Deploy Telegram Serverless modules without switching webhook
-        env:
-          TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
-        run: npx --no-install tgcloud push
+        run: npx --no-install tgcloud push tgcloud/tasks/importLegacy.js
 
       - name: Export legacy D1 data (first snapshot)
         env:
@@ -136,7 +120,7 @@ jobs:
           D1_EXPORT_PATH: legacy-export.json
         run: npm run d1:import
 
-      - name: Back up imported Telegram database before webhook cutover
+      - name: Back up imported Telegram database after finalization
         env:
           TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
           GITHUB_SHA: ${{ github.sha }}
