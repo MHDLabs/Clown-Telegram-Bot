@@ -248,7 +248,7 @@ async function buildKnownGroupUsers() {
   await db.run('DELETE FROM group_users');
   await db.run(
     'INSERT INTO group_users (id, chat_id, user_id, name, username, last_seen_at) ' +
-    'SELECT activity.chat_id || ":" || activity.user_id, activity.chat_id, activity.user_id, ' +
+    "SELECT activity.chat_id || ':' || activity.user_id, activity.chat_id, activity.user_id, " +
     'COALESCE(users.name, activity.user_id), users.username, activity.last_seen_at ' +
     'FROM (' +
     'SELECT group_id AS chat_id, clown_id AS user_id, MAX(voted_at) AS last_seen_at ' +
