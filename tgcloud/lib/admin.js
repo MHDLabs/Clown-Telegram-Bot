@@ -54,15 +54,15 @@ async function loadGroups(page) {
 }
 
 function groupListHtml(locale, data) {
-  return '<b>' + escapeHtml(t(locale, 'adminTitle')) + '</b>\n' +
+  return '<h2>' + escapeHtml(t(locale, 'adminTitle')) + '</h2>' +
     '<blockquote>' +
     escapeHtml(t(locale, 'adminGroups')) + ': ' + data.total +
-    '\n' + escapeHtml(t(locale, 'adminActive')) + ': ' + data.active +
-    '\n' + escapeHtml(t(locale, 'adminUsers', { count: data.users })) +
-    '\n' + escapeHtml(t(locale, 'adminVotes', { count: data.votes })) +
-    '</blockquote>\n' +
-    '<i>' + escapeHtml(t(locale, 'adminRosterLimit')) + '</i>\n' +
-    '<i>' + escapeHtml(t(locale, 'adminGroupsPage', { page: data.page + 1, pages: data.pages })) + '</i>';
+    '<br>' + escapeHtml(t(locale, 'adminActive')) + ': ' + data.active +
+    '<br>' + escapeHtml(t(locale, 'adminUsers', { count: data.users })) +
+    '<br>' + escapeHtml(t(locale, 'adminVotes', { count: data.votes })) +
+    '</blockquote>' +
+    '<p><i>' + escapeHtml(t(locale, 'adminRosterLimit')) + '</i></p>' +
+    '<footer><i>' + escapeHtml(t(locale, 'adminGroupsPage', { page: data.page + 1, pages: data.pages })) + '</i></footer>';
 }
 
 export async function showAdminPanel(chatId, locale, messageId = null, page = 0) {
@@ -94,12 +94,12 @@ async function showGroup(chatId, groupId, groupPage, locale, messageId) {
     ? new Intl.DateTimeFormat(locale === 'fa' ? 'fa-IR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })
       .format(new Date(Number(group.last_active_at)))
     : '—';
-  const html = '<b>' + escapeHtml(t(locale, 'adminGroup', { name: group.name ?? group.id })) + '</b>\n' +
+  const html = '<h2>' + escapeHtml(t(locale, 'adminGroup', { name: group.name ?? group.id })) + '</h2>' +
     '<blockquote>' +
-    escapeHtml(t(locale, 'adminStatus', { status: t(locale, statusKey) })) + '\n' +
-    escapeHtml(t(locale, 'adminUsers', { count: Number(counts?.users ?? 0) })) + '\n' +
-    escapeHtml(t(locale, 'adminVotes', { count: Number(counts?.votes ?? 0) })) +
-    '\n' + escapeHtml(lastActive) + '</blockquote>';
+    escapeHtml(t(locale, 'adminStatus', { status: t(locale, statusKey) })) +
+    '<br>' + escapeHtml(t(locale, 'adminUsers', { count: Number(counts?.users ?? 0) })) +
+    '<br>' + escapeHtml(t(locale, 'adminVotes', { count: Number(counts?.votes ?? 0) })) +
+    '<br>' + escapeHtml(lastActive) + '</blockquote>';
   return editRich(chatId, messageId, html, {
     locale,
     replyMarkup: keyboard([
@@ -146,10 +146,13 @@ async function showUsers(chatId, groupId, groupPage, page, locale, messageId) {
         score: Number(row.score),
       });
   });
-  const html = '<b>' + escapeHtml(group.name ?? group.id) + '</b>\n' +
-    '<i>' + escapeHtml(t(locale, 'adminUsersPage', { page: safePage + 1, pages })) + '</i>\n' +
-    '<i>' + escapeHtml(t(locale, 'adminRosterLimit')) + '</i>\n' +
-    (lines.length ? lines.join('\n') : escapeHtml(t(locale, 'adminUsersEmpty')));
+  const list = lines.length
+    ? '<ul>' + lines.map((line) => '<li>' + line + '</li>').join('') + '</ul>'
+    : '<p>' + escapeHtml(t(locale, 'adminUsersEmpty')) + '</p>';
+  const html = '<h2>' + escapeHtml(group.name ?? group.id) + '</h2>' +
+    '<footer><i>' + escapeHtml(t(locale, 'adminUsersPage', { page: safePage + 1, pages })) + '</i></footer>' +
+    '<p><i>' + escapeHtml(t(locale, 'adminRosterLimit')) + '</i></p>' +
+    list;
   const controls = [];
   if (safePage > 0) controls.push({ text: t(locale, 'previous'), callback_data: 'admin:users:' + groupId + ':' + groupPage + ':' + (safePage - 1) });
   if (safePage + 1 < pages) controls.push({ text: t(locale, 'next'), callback_data: 'admin:users:' + groupId + ':' + groupPage + ':' + (safePage + 1) });

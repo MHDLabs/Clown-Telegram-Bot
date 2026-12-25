@@ -42,9 +42,12 @@ function pageKeyboard(locale) {
 }
 
 function pageHtml(locale, page) {
-  return '<b>' + t(locale, 'helpTitle') + '</b>\n' +
-    '<b>' + t(locale, PAGE_TITLES[page]) + '</b>\n\n' +
-    (PAGE_KEYS[page] ?? PAGE_KEYS.home).map((key) => t(locale, key)).join('\n\n');
+  const paragraphs = (PAGE_KEYS[page] ?? PAGE_KEYS.home)
+    .map((key) => '<p>' + t(locale, key) + '</p>')
+    .join('');
+  return '<h2>' + t(locale, 'helpTitle') + '</h2>' +
+    '<h3>' + t(locale, PAGE_TITLES[page]) + '</h3>' +
+    paragraphs;
 }
 
 export async function showHelp(message, locale) {

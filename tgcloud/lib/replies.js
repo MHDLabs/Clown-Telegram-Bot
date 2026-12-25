@@ -1,4 +1,5 @@
 import { api } from 'sdk';
+import { normalizeRichHtml } from './richText.js';
 
 export function keyboard(rows = []) {
   return {
@@ -24,7 +25,7 @@ export async function sendRich(chatId, html, options = {}) {
   const params = {
     chat_id: chatId,
     rich_message: {
-      html: String(html ?? ''),
+      html: normalizeRichHtml(html),
       is_rtl: options.locale === 'fa',
     },
   };
@@ -40,7 +41,7 @@ export async function editRich(chatId, messageId, html, options = {}) {
     chat_id: chatId,
     message_id: messageId,
     rich_message: {
-      html: String(html ?? ''),
+      html: normalizeRichHtml(html),
       is_rtl: options.locale === 'fa',
     },
   };

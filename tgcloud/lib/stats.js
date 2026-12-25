@@ -96,19 +96,26 @@ function statsHtml(locale, groupName, stats, resetAt) {
     }).format(new Date(resetAt));
     lines.push(t(locale, 'statsSince', { date }));
   }
-  const ranking = stats.rows.map((row, index) =>
-    t(locale, 'rank', {
+  const summary = lines.map((line) => '<li>' + line + '</li>').join('');
+  const ranking = stats.rows.map((row, index) => {
+    const rank = t(locale, 'rank', {
       rank: rankDecoration(stats.page * PAGE_SIZE + index + 1),
       name: escapeHtml(row.name),
       score: Number(row.score),
-    })
-  );
-  return '<b>' + escapeHtml(t(locale, 'statsTitle', { group: groupName || t(locale, 'unnamedGroup') })) +
-    '</b>\n\n' + (stats.total ? lines.join('\n') + '\n\n' + ranking.join('\n') : t(locale, 'statsEmpty')) +
-    (stats.pages > 1 ? '\n\n<i>' + t(locale, 'statsPage', {
+    });
+    return '<li>' + rank + '</li>';
+  }).join('');
+  const body = stats.total
+    ? '<ul>' + summary + '</ul><ul>' + ranking + '</ul>'
+    : '<p>' + t(locale, 'statsEmpty') + '</p>';
+  const footer = stats.pages > 1
+    ? '<footer><i>' + t(locale, 'statsPage', {
       page: stats.page + 1,
       pages: stats.pages,
-    }) + '</i>' : '');
+    }) + '</i></footer>'
+    : '';
+  return '<h2>' + escapeHtml(t(locale, 'statsTitle', { group: groupName || t(locale, 'unnamedGroup') })) +
+    '</h2>' + body + footer;
 }
 
 export async function showGroupStats(message, locale, page = 0) {
@@ -165,10 +172,12 @@ export async function showPersonalStats(message, locale) {
       : { ':group': String(message.chat.id), ':user': String(target.id) },
   );
   const name = [target.first_name, target.last_name].filter(Boolean).join(' ') || target.username || String(target.id);
-  const html = '<b>' + escapeHtml(t(locale, 'myStatsTitle', { name })) + '</b>\n\n' +
-    t(locale, 'myStatsScore', { score: Number(row?.score ?? 0) }) + '\n' +
-    t(locale, 'myStatsReceived', { score: Number(row?.positive ?? 0) }) + '\n' +
-    t(locale, 'myStatsRemoved', { score: Number(row?.negative ?? 0) });
+  const html = '<h2>' + escapeHtml(t(locale, 'myStatsTitle', { name })) + '</h2>' +
+    '<ul>' +
+    '<li>' + t(locale, 'myStatsScore', { score: Number(row?.score ?? 0) }) + '</li>' +
+    '<li>' + t(locale, 'myStatsReceived', { score: Number(row?.positive ?? 0) }) + '</li>' +
+    '<li>' + t(locale, 'myStatsRemoved', { score: Number(row?.negative ?? 0) }) + '</li>' +
+    '</ul>'
   return sendRich(message.chat.id, html, {
     locale,
     replyTo: message.message_id,
