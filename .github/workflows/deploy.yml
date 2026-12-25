@@ -64,7 +64,7 @@ jobs:
       - name: Push the schema module only
         env:
           TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
-        run: npx --no-install tgcloud push tgcloud/schema.js
+        run: npx --no-install tgcloud push --force tgcloud/schema.js
 
       - name: Reject risky or undocumented schema changes
         env:
