@@ -35,6 +35,15 @@ jobs:
       - name: Validate runtime modules and run tests
         run: npm run check
 
+      - name: Upload generated npm lockfile (temporary staging step)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-lockfile
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 1
+
   deploy:
     name: Backup, migrate and deploy
     needs: validate
